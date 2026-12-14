@@ -1,7 +1,11 @@
-export function createTask(title) {
+function validateTitle(title) {
   if (!title) {
     throw new Error("Название задачи обязательно");
   }
+}
+
+export function createTask(title) {
+  validateTitle(title);
   return { title, done: false };
 }
 
@@ -22,7 +26,7 @@ export function findTask(tasks, title) {
 }
 
 export function countActive(tasks) {
-  return tasks.filter(task => !task.done).length;
+  return filterActive(tasks).length;
 }
 
 export function summarizeTasks(tasks) {
@@ -45,5 +49,6 @@ export function filterActive(tasks) {
 }
 
 export function renameTask(task, title) {
-  return { ...task, title: createTask(title).title };
+  validateTitle(title);
+  return { ...task, title };
 }
