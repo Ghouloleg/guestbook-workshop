@@ -30,13 +30,20 @@ export function summarizeTasks(tasks) {
   const active = countActive(tasks);
   return { total, active, done: total - active, titles: tasks.map(task => task.title) };
 }
+
 export async function loadTasks(api) {
-  throw new Error("Не реализовано");
+  const titles = await api.fetchTitles();
+  return titles.map(createTask);
 }
 
-// TODO: запланировать storage.save(tasks) через delay мс (по умолчанию 1000).
-// Вернуть id таймера.
 export function scheduleAutosave(storage, tasks, delay = 1000) {
-  throw new Error("Не реализовано");
+  return setTimeout(() => storage.save(tasks), delay);
 }
 
+export function filterActive(tasks) {
+  return tasks.filter(task => !task.done);
+}
+
+export function renameTask(task, title) {
+  return { ...task, title: createTask(title).title };
+}
