@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## [0.2.1] - 2026-12-14
+
+- Record creation time for new messages. Preserve older messages with a null timestamp.
+- Add a PowerShell command to switch between two images.
+
 ## [0.2.0] - 2026-12-14
 
 - Show version in Swagger and GET /version. Test the API against PostgreSQL in CI.

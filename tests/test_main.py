@@ -5,7 +5,7 @@ import main
 
 class FakeCursor:
     def fetchall(self):
-        return [("Ada", "Hello")]
+        return [("Ada", "Hello", None)]
 
 
 class FakeConnection:
@@ -38,7 +38,7 @@ def test_list_messages(monkeypatch):
         response = client.get("/messages")
 
     assert response.status_code == 200
-    assert response.json() == [{"author": "Ada", "text": "Hello"}]
+    assert response.json() == [{"author": "Ada", "text": "Hello", "created_at": None}]
 
 
 def test_add_message(monkeypatch):
