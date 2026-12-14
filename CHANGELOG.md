@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-14
+
+- Show version in Swagger and GET /version. Test the API against PostgreSQL in CI.
 
 - Add CI checks, GHCR image publishing, and semver-tagged releases.
 - Add pytest coverage for the guestbook API and operational rollback guidance.

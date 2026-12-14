@@ -51,3 +51,9 @@ def test_add_message(monkeypatch):
     assert response.status_code == 200
     assert response.json() == {"ok": True}
     assert executed[-1][1] == ("Ada", "Hello")
+
+
+def test_version(monkeypatch):
+    monkeypatch.setattr(main, "connect", lambda: FakeConnection([]))
+    with TestClient(main.app) as client:
+        assert client.get("/version").json() == {"version": main.app.version}

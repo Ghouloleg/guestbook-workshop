@@ -1,4 +1,6 @@
+import tomllib
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import psycopg
 from fastapi import FastAPI
@@ -27,7 +29,15 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(lifespan=lifespan)
+version = tomllib.loads(Path(__file__).with_name("pyproject.toml").read_text("utf-8"))[
+    "project"
+]["version"]
+app = FastAPI(title="Guestbook", version=version, lifespan=lifespan)
+
+
+@app.get("/version")
+def get_version():
+    return {"version": version}
 
 
 class Message(BaseModel):
