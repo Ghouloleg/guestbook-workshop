@@ -17,15 +17,15 @@ Expected health response: `{"status":"ok"}`. The app is available at `http://loc
 Use the immutable version tag from GHCR, not `latest`. Authenticate to GHCR first if the package is private. In PowerShell, set the image and version in the current terminal session:
 
 ```powershell
-$env:GUESTBOOK_IMAGE = "ghcr.io/OWNER/REPOSITORY"
-$env:GUESTBOOK_TAG = "1.2.0"
+$env:GUESTBOOK_IMAGE = "ghcr.io/ghouloleg/guestbook-workshop"
+$env:GUESTBOOK_TAG = "0.2.1"
 docker compose pull app
-docker compose up -d --no-build app
+docker compose up -d --no-build --wait app
 docker compose ps
 Invoke-RestMethod http://localhost:8000/health
 ```
 
-Replace `OWNER/REPOSITORY` and the version with values from the GitHub Packages page. Check the service logs if the health check does not become healthy:
+Replace `ghouloleg/guestbook-workshop` and the version with values from the GitHub Packages page. Check the service logs if the health check does not become healthy:
 
 ```powershell
 docker compose logs --tail 100 app
@@ -37,9 +37,9 @@ docker compose logs --tail 100 db
 Record the currently deployed image tag before each rollout. To revert, use the same commands above with the previous known-good tag, then verify `/health` and `/messages`:
 
 ```powershell
-$env:GUESTBOOK_TAG = "1.1.0"
+$env:GUESTBOOK_TAG = "0.2.0"
 docker compose pull app
-docker compose up -d --no-build app
+docker compose up -d --no-build --wait app
 Invoke-RestMethod http://localhost:8000/health
 Invoke-RestMethod http://localhost:8000/messages
 ```
@@ -56,4 +56,4 @@ Do not run `docker compose down -v` during a rollback. The database is a separat
 
 ## Database compatibility
 
-There are no versioned schema migrations yet. Startup only creates the existing `messages` table when absent, and a rollback changes only the application image; it does not revert or delete database data. For future schema changes, use expand-and-contract: first add nullable columns/tables or compatible indexes, deploy code that supports both shapes, backfill, and only remove old fields in a later release after no deployed version needs them. Never make a release depend on a destructive migration that the previous image cannot tolerate.
+Version 0.2.1 adds a nullable created_at column at startup if missing, then sets a default for future inserts. This is a simple idempotent migration without a migration framework. Keep the column during rollback. Version 0.2.0 reads and writes author and text explicitly. Verify GET /version and read both test messages after each switch. For future schema changes, use expand-and-contract: first add nullable columns/tables or compatible indexes, deploy code that supports both shapes, backfill, and only remove old fields in a later release after no deployed version needs them. Never make a release depend on a destructive migration that the previous image cannot tolerate.

@@ -3,7 +3,7 @@ services:
     image: ${GUESTBOOK_IMAGE:-guestbook}:${GUESTBOOK_TAG:-local}
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
