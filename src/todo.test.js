@@ -78,3 +78,65 @@ test("сводка сохраняет порядок задач", () => {
 test("сводка пустого списка", () => {
   expect(summarizeTasks([])).toEqual({ total: 0, active: 0, done: 0, titles: [] });
 });
+
+describe("loadTasks", () => {
+  test("загружает один раз и сохраняет порядок", async () => {
+    const api = { fetchTitles: jest.fn().mockResolvedValue(["А", "Б"]) };
+    const result = await loadTasks(api);
+    expect(api.fetchTitles).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([{ title: "А", done: false }, { title: "Б", done: false }]);
+  });
+
+  test("пустой ответ даёт пустой список", async () => {
+    const api = { fetchTitles: jest.fn().mockResolvedValue([]) };
+    await expect(loadTasks(api)).resolves.toEqual([]);
+  });
+
+  test("пробрасывает исходную ошибку сети", async () => {
+    const error = new Error("Нет сети");
+    const api = { fetchTitles: jest.fn().mockRejectedValue(error) };
+    const result = loadTasks(api);
+    await expect(result).rejects.toThrow("Нет сети");
+    await expect(result).rejects.toBe(error);
+  });
+});
+
+describe("scheduleAutosave", () => {
+  let storage;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    storage = { save: jest.fn() };
+  });
+
+  afterEach(() => { jest.useRealTimers(); });
+
+  test.each([[[], 1000], [[250], 250]])("с аргументами %j ждёт %i мс", (args, ms) => {
+    scheduleAutosave(storage, tasks, ...args);
+    expect(storage.save).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(ms - 1);
+    expect(storage.save).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(storage.save).toHaveBeenCalledWith(tasks);
+    jest.advanceTimersByTime(ms);
+    expect(storage.save).toHaveBeenCalledTimes(1);
+  });
+
+  test("таймер можно отменить по возвращённому id", () => {
+    const id = scheduleAutosave(storage, tasks);
+    clearTimeout(id);
+    jest.advanceTimersByTime(1000);
+    expect(storage.save).not.toHaveBeenCalled();
+  });
+});
+
+test("filterActive сохраняет только активные задачи", () => {
+  expect(filterActive(tasks)).toEqual([active]);
+  expect(filterActive([done])).toEqual([]);
+});
+
+test("renameTask сохраняет статус и оригинал", () => {
+  expect(renameTask(done, "Кофе")).toEqual({ title: "Кофе", done: true });
+  expect(done.title).toBe("Чай");
+  expect(() => renameTask(active, "")).toThrow("Название задачи обязательно");
+});
